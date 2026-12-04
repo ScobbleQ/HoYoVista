@@ -225,35 +225,54 @@ export default {
       }
 
       const saved = await getUserLinkedGames(interaction.user.id);
-      const newGames = gameRecord.data.list.filter(
-        /** @type {(game: GameRecordEntry) => boolean} */
-        (game) =>
-          !saved.some(
-            /** @type {(savedGame: LinkedGame) => boolean} */
-            (savedGame) => savedGame.gameId === String(game.game_id)
+      try {
+        const newGames = gameRecord.data?.list?.filter(
+          /** @type {(game: GameRecordEntry) => boolean} */
+          (game) =>
+            !saved.some(
+              /** @type {(savedGame: LinkedGame) => boolean} */
+              (savedGame) => savedGame.gameId === String(game.game_id)
+            )
+        );
+
+        if (!newGames || newGames.length === 0) {
+          const noNewGamesContainer = new ContainerBuilder().addTextDisplayComponents(
+            (textDisplay) => textDisplay.setContent('No new linked accounts found.')
+          );
+
+          await interaction.editReply({
+            components: [noNewGamesContainer],
+            flags: MessageFlags.IsComponentsV2,
+          });
+          return;
+        }
+
+        for (const game of newGames) {
+          await addGame(interaction.user.id, {
+            game: IdToAbbr[String(game.game_id)],
+            gameId: String(game.game_id),
+            gameRoleId: String(game.game_role_id),
+            region: String(game.region),
+            regionName: String(game.region_name),
+          });
+        }
+
+        const successContainer = new ContainerBuilder().addTextDisplayComponents((textDisplay) =>
+          textDisplay.setContent(
+            `Successfully refreshed linked accounts.\n**${newGames.length}** new game(s) added.`
           )
-      );
+        );
 
-      for (const game of newGames) {
-        await addGame(interaction.user.id, {
-          game: IdToAbbr[String(game.game_id)],
-          gameId: String(game.game_id),
-          gameRoleId: String(game.game_role_id),
-          region: String(game.region),
-          regionName: String(game.region_name),
+        await interaction.editReply({
+          components: [successContainer],
+          flags: MessageFlags.IsComponentsV2,
         });
+      } catch (error) {
+        console.log(`failed to refresh linked accounts for user ${interaction.user.id}`);
+        console.dir(gameRecord, { depth: null });
+        console.dir(saved, { depth: null });
+        console.error(error);
       }
-
-      const successContainer = new ContainerBuilder().addTextDisplayComponents((textDisplay) =>
-        textDisplay.setContent(
-          `Successfully refreshed linked accounts.\n**${newGames.length}** new game(s) added.`
-        )
-      );
-
-      await interaction.editReply({
-        components: [successContainer],
-        flags: MessageFlags.IsComponentsV2,
-      });
     } else if (button === 'unlink') {
       const unlinkContainer = new ContainerBuilder();
 

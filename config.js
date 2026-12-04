@@ -53,7 +53,7 @@ export const discordPresence = [
     activities: [{ name: 'Varsapura' }],
     status: 'online',
     type: 'PLAYING',
-  }
+  },
 ];
 
 /** @typedef {import("discord.js").ColorResolvable} ColorResolvable */
