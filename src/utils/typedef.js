@@ -1,9 +1,9 @@
 /**
- * @typedef {"1" | "2" | "6" | "8"} GameID
+ * @typedef {"1" | "2" | "6" | "8" | "10"} GameID
  */
 
 /**
- * @typedef {"Genshin Impact" | "Honkai: Star Rail" | "Honkai Impact 3rd" | "Zenless Zone Zero"} GameName
+ * @typedef {"Genshin Impact" | "Honkai: Star Rail" | "Honkai Impact 3rd" | "Zenless Zone Zero" | "Petit Planet"} GameName
  */
 
 /**

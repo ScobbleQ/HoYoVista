@@ -33,6 +33,8 @@ export async function fetchCheckin(gameId, { cookies }) {
   } else if (gameId === Games.STARRAIL) {
     headers['x-rpc-platform'] = '4';
     headers['x-rpc-signgame'] = 'hkrpg';
+  } else if (gameId === Games.PETIT) {
+    headers['x-rpc-signgame'] = 'hyg';
   }
 
   // Set request data for specific games
@@ -45,6 +47,8 @@ export async function fetchCheckin(gameId, { cookies }) {
     requestData = { act_id: 'e202110291205111' };
   } else if (gameId === Games.ZZZ) {
     requestData = { act_id: 'e202406031448091', lang: 'en-us' };
+  } else if (gameId === Games.PETIT) {
+    requestData = { act_id: 'e202611201450041', lang: 'en-us' };
   }
 
   try {

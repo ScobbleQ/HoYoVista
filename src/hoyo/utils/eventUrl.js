@@ -1,4 +1,4 @@
-import { Games, HK4E_API, PUBLIC_API } from './constants.js';
+import { Games, HK4E_API, PUBLIC_API, PUBLIC_ACT_API } from './constants.js';
 
 /** @typedef {import("../../utils/typedef.js").GameID} GameID */
 
@@ -11,6 +11,8 @@ export function getEventUrl(game) {
     return HK4E_API;
   } else if (game === Games.ZZZ || game === Games.HONKAI || game === Games.STARRAIL) {
     return PUBLIC_API;
+  } else if (game === Games.PETIT) {
+    return PUBLIC_ACT_API;
   } else {
     return '';
   }

@@ -6,6 +6,7 @@
  *   readonly STARRAIL: "6";
  *   readonly HONKAI: "1";
  *   readonly ZZZ: "8";
+ *   readonly PETIT: "10";
  * }>}
  */
 export const Games = Object.freeze({
@@ -13,6 +14,7 @@ export const Games = Object.freeze({
   STARRAIL: '6',
   HONKAI: '1',
   ZZZ: '8',
+  PETIT: '10',
 });
 
 const games = [
@@ -20,6 +22,7 @@ const games = [
   { id: Games.STARRAIL, full: 'Honkai: Star Rail', abbr: 'hkrpg', short: 'StarRail' },
   { id: Games.HONKAI, full: 'Honkai Impact 3rd', abbr: 'honkai3rd', short: 'Honkai3rd' },
   { id: Games.ZZZ, full: 'Zenless Zone Zero', abbr: 'zzz', short: 'Zenless' },
+  { id: Games.PETIT, full: 'Petit Planet', abbr: 'petit', short: 'Petit' },
 ];
 
 /** @type {Readonly<Record<GameID, string>>} */
@@ -28,6 +31,7 @@ export const GameBizs = Object.freeze({
   [Games.STARRAIL]: 'hkrpg_global',
   [Games.HONKAI]: 'bh3_os',
   [Games.ZZZ]: 'nap_global',
+  [Games.PETIT]: '',
 });
 
 /** @type {Readonly<Record<GameID, string>>} */
@@ -36,6 +40,7 @@ export const EVENTS = Object.freeze({
   [Games.STARRAIL]: 'luna/hkrpg/os',
   [Games.HONKAI]: 'mani',
   [Games.ZZZ]: 'luna/zzz/os',
+  [Games.PETIT]: 'luna/hyg/os',
 });
 
 /** @type {Readonly<Record<GameID, string>>} */
@@ -44,12 +49,14 @@ export const ACT_IDS = Object.freeze({
   [Games.STARRAIL]: 'e202303301540311',
   [Games.HONKAI]: 'e202110291205111',
   [Games.ZZZ]: 'e202406031448091',
+  [Games.PETIT]: 'e202611201450041',
 });
 
 export const BBS_API = 'https://bbs-api-os.hoyolab.com';
 export const ACCOUNT_API = 'https://api-account-os.hoyolab.com';
 export const HK4E_API = 'https://sg-hk4e-api.hoyolab.com';
 export const PUBLIC_API = 'https://sg-public-api.hoyolab.com';
+export const PUBLIC_ACT_API = "https://sg-act-public-api.hoyolab.com";
 export const DEFAULT_ORIGIN = 'https://act.hoyolab.com';
 export const DEFAULT_REFERER = 'https://hoyolab.com/';
 export const SG_ACT = 'https://sg-act-nap-api.hoyolab.com';
