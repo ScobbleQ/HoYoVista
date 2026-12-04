@@ -43,7 +43,7 @@ export async function sendTaskNotification(client, uid, container, taskName, not
     });
     return true;
   } catch (/** @type {any} */ error) {
-    if (error instanceof DiscordAPIError && error.code === 50007) {
+    if (error instanceof DiscordAPIError && (error.code === 50007 || error.code === 50278)) {
       // User has DMs disabled, disable notification
       logger.info(`[Cron:${taskName}] Disabling notification for ${uid} (DMs disabled)`);
       await updateUser(uid, { field: notifyField, value: false });

@@ -53,8 +53,6 @@ export async function fetchCheckin(gameId, { cookies }) {
       return { status: 'Failed', retcode: -1, message: response.statusText };
     }
 
-    console.debug('c56', cookies.ltuidV2, response.status, response.data);
-
     // Not logged in, early return
     if (response.data.retcode === -100) {
       return { status: 'Failed', retcode: -100, message: response.data.message };
