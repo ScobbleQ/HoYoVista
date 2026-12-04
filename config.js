@@ -39,6 +39,21 @@ export const discordPresence = [
     status: 'online',
     type: 'PLAYING',
   },
+  {
+    activities: [{ name: 'Petit Planet' }],
+    status: 'online',
+    type: 'PLAYING',
+  },
+  {
+    activities: [{ name: 'Honkai: Nexus Anima' }],
+    status: 'online',
+    type: 'PLAYING',
+  },
+  {
+    activities: [{ name: 'Varsapura' }],
+    status: 'online',
+    type: 'PLAYING',
+  }
 ];
 
 /** @typedef {import("discord.js").ColorResolvable} ColorResolvable */
