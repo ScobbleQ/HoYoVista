@@ -1,4 +1,4 @@
-import { Games, HK4E_API, PUBLIC_API, PUBLIC_ACT_API } from './constants.js';
+import { Games, HK4E_API, PUBLIC_ACT_API, PUBLIC_API } from './constants.js';
 
 /** @typedef {import("../../utils/typedef.js").GameID} GameID */
 
