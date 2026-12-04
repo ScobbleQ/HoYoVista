@@ -34,7 +34,7 @@ export default {
   async autocomplete(interaction) {
     const focusedOption = interaction.options.getFocused(true);
     const { retcode, data } = await fetchLinkedAccounts(interaction.user.id, {
-      exclude: [Games.HONKAI],
+      exclude: [Games.HONKAI, Games.PETIT],
     });
 
     if (focusedOption.name === 'account') {
