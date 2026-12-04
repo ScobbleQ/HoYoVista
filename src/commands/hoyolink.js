@@ -10,10 +10,28 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from 'discord.js';
-import { addEvent, addGame, deleteUser, getCookies, getUser, setCookies } from '../db/queries.js';
+import {
+  addEvent,
+  addGame,
+  deleteUser,
+  getCookies,
+  getUser,
+  getUserLinkedGames,
+  setCookies,
+} from '../db/queries.js';
 import { fetchGameRecord } from '../hoyo/api/gameRecord.js';
 import { IdToAbbr } from '../hoyo/utils/constants.js';
 import { parseCookies } from '../hoyo/utils/parseCookies.js';
+
+/**
+ * @typedef {object} GameRecordEntry
+ * @property {string | number} game_id
+ */
+
+/**
+ * @typedef {object} LinkedGame
+ * @property {string} gameId
+ */
 
 export default {
   cooldown: 30,
@@ -63,17 +81,26 @@ export default {
       const unlinkTextDisplay = new TextDisplayBuilder().setContent(
         [
           'Your HoYoLAB account is **already linked**.',
-          'If you wish to unlink it, press the button below.',
+          'To refresh your linked accounts, please press the "Refresh Now" button below.',
+          'If you wish to unlink it, press the "Unlink HoYoLAB Account" button below.',
         ].join('\n')
       );
       unlinkContainer.addTextDisplayComponents(unlinkTextDisplay);
+
+      const refreshButton = new ButtonBuilder()
+        .setCustomId('hoyolink-refresh')
+        .setLabel('Refresh Now')
+        .setStyle(ButtonStyle.Primary);
 
       // Unlink button
       const unlinkButton = new ButtonBuilder()
         .setCustomId('hoyolink-unlink')
         .setLabel('Unlink HoYoLAB Account')
         .setStyle(ButtonStyle.Danger);
-      unlinkContainer.addActionRowComponents((row) => row.addComponents(unlinkButton));
+
+      unlinkContainer.addActionRowComponents((row) =>
+        row.addComponents(refreshButton, unlinkButton)
+      );
 
       await interaction.editReply({
         components: [unlinkContainer],
@@ -170,6 +197,62 @@ export default {
       await interaction.reply({
         components: [sampleContainer],
         flags: [MessageFlags.Ephemeral, MessageFlags.IsComponentsV2],
+      });
+    } else if (button === 'refresh') {
+      await interaction.update({
+        components: [
+          new ContainerBuilder().addTextDisplayComponents((textDisplay) =>
+            textDisplay.setContent('Refreshing linked accounts...')
+          ),
+        ],
+        flags: [MessageFlags.IsComponentsV2],
+      });
+
+      const cookies = await getCookies(interaction.user.id);
+
+      const gameRecord = await fetchGameRecord({ cookies: cookies });
+      if (gameRecord.retcode === -1) {
+        const errorContainer = new ContainerBuilder().addTextDisplayComponents((textDisplay) =>
+          textDisplay.setContent(
+            'An error occurred while fetching your game data. Please try again later.'
+          )
+        );
+        await interaction.editReply({
+          components: [errorContainer],
+          flags: MessageFlags.IsComponentsV2,
+        });
+        return;
+      }
+
+      const saved = await getUserLinkedGames(interaction.user.id);
+      const newGames = gameRecord.data.list.filter(
+        /** @type {(game: GameRecordEntry) => boolean} */
+        (game) =>
+          !saved.some(
+            /** @type {(savedGame: LinkedGame) => boolean} */
+            (savedGame) => savedGame.gameId === String(game.game_id)
+          )
+      );
+
+      for (const game of newGames) {
+        await addGame(interaction.user.id, {
+          game: IdToAbbr[String(game.game_id)],
+          gameId: String(game.game_id),
+          gameRoleId: String(game.game_role_id),
+          region: String(game.region),
+          regionName: String(game.region_name),
+        });
+      }
+
+      const successContainer = new ContainerBuilder().addTextDisplayComponents((textDisplay) =>
+        textDisplay.setContent(
+          `Successfully refreshed linked accounts.\n**${newGames.length}** new game(s) added.`
+        )
+      );
+
+      await interaction.editReply({
+        components: [successContainer],
+        flags: MessageFlags.IsComponentsV2,
       });
     } else if (button === 'unlink') {
       const unlinkContainer = new ContainerBuilder();
