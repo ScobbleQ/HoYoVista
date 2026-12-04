@@ -57,7 +57,7 @@ export default {
 
     if (focusedOption.name === 'account') {
       const { retcode, data } = await fetchLinkedAccounts(interaction.user.id, {
-        exclude: [Games.STARRAIL, Games.HONKAI],
+        exclude: [Games.STARRAIL, Games.HONKAI, Games.PETIT],
       });
 
       if (retcode !== 1 || !data) {

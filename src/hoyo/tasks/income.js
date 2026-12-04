@@ -41,6 +41,7 @@ export async function saveMonthlyIncome() {
           // Skip unsupported games
           if (game.gameId === Games.HONKAI) continue;
           if (game.gameId === Games.STARRAIL) continue;
+          if (game.gameId === Games.PETIT) continue;
 
           // Force English language for ledger
           cookies.mi18Nlang = 'en-us';
