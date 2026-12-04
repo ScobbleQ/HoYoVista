@@ -5,6 +5,7 @@ export const GameIcons = Object.freeze({
   [Games.STARRAIL]: '<:HonkaiStarRail:1277004079226294363>',
   [Games.HONKAI]: '<:HonkaiImpact3rd:1277004050356764702>',
   [Games.ZZZ]: '<:ZenlessZoneZero:1277004094070063134>',
+  [Games.PETIT]: '<:PetitPlanet:1578249092453109811>',
 });
 
 export const Toggles = Object.freeze({
