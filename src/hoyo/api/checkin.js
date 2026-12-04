@@ -110,6 +110,8 @@ async function getCheckinDetails(gameId, lang, cookies) {
     headers['x-rpc-signgame'] = 'zzz';
   } else if (gameId === Games.STARRAIL) {
     headers['x-rpc-signgame'] = 'hkrpg';
+  } else if (gameId === Games.PETIT) {
+    headers['x-rpc-signgame'] = 'hyg';
   }
 
   const infoUrl = getCheckinDetailsUrl(gameId, 'info', lang);
