@@ -31,9 +31,7 @@ export default {
    */
   async autocomplete(interaction) {
     const focusedOption = interaction.options.getFocused(true);
-    const { retcode, data } = await fetchLinkedAccounts(interaction.user.id, {
-      exclude: [Games.PETIT],
-    });
+    const { retcode, data } = await fetchLinkedAccounts(interaction.user.id);
 
     if (focusedOption.name === 'account') {
       if (retcode !== 1 || !data) {
@@ -150,6 +148,33 @@ export default {
     });
 
     const notesContainer = new ContainerBuilder();
+
+    /** @type {Record<number, string>} */
+    const icon = {
+      1: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/62af48257e39ae37e035b2873b615c91_4758391456685272931.png',
+      2: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/2bc2c43617e25cd523bdf33461b6cecc_283375181128981461.png',
+      3: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/415a069f426c2d301b5a8405d72f992a_1011170802402904515.png',
+      4: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/dd4ad62e46ad2447b75f018519696401_8435868115163699738.png',
+      5: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/9b957a95f8f7185d38226946c9da4aab_454039801248989256.png',
+      6: 'https://fastcdn.hoyoverse.com/mi18n/hyg_global/m20261022hy1hu2txxc/upload/30cce6ecc72007196c5de75edf213d4b_1952972112220793569.png',
+    };
+
+    /** @type {Record<number, string>} */
+    const heads = {
+      1010: "<:Yunguo:1578630535901749519>",
+      1009: "<:Isaki:1578630531912966314>",
+      11: "<:Manna:1578630533683093564>"
+    }
+
+    /** @type {Record<number, string>} */
+    const translations = {
+      1: "Creatures",
+      2: "Plants",
+      3: "Dishes",
+      4: "Furniture",
+      5: "Clothing",
+      6: "Miscellaneous",
+    }
 
     if (gameId === Games.GENSHIN) {
       notesContainer.addSectionComponents((section) =>
@@ -459,6 +484,41 @@ export default {
               `Current Score: **${notes.god_war.cur_reward}**/${notes.god_war.max_reward}`,
             ].join('\n')
           )
+        );
+      }
+    } else if (gameId === Games.PETIT) {
+      /**
+       * @typedef {object} NPC
+       * @property {number} id
+       * @property {string} name_mi18n
+       * @property {number} favor_level
+       */
+
+      if (notes.npc_list && notes.npc_list.length > 0) {
+        const neighbors = notes.npc_list.map((/** @type {NPC} */ npc) => `${heads[npc.id]} ${npc.name_mi18n} | Favor ${npc.favor_level}`).join('\n');
+        notesContainer.addTextDisplayComponents(
+          (t) => t.setContent('### Resident Neighbors'),
+          (t) => t.setContent(neighbors)
+        );
+      }
+
+      notesContainer.addTextDisplayComponents(
+        (t) => t.setContent('### Omnidex'),
+        (t) => t.setContent([
+          `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`, 
+          `Omnidex Score **${notes.codex.codex_score}**`,
+          "-# \*Keep exploring the Starsea to unlock more Omnidex entries!"
+        ].join('\n'))
+      );
+
+      for (const item of notes.codex.list) {
+        notesContainer.addSectionComponents((s) =>
+          s
+            .addTextDisplayComponents(
+              (t) => t.setContent(`### ${translations[item.id] || item.name}`),
+              (t) => t.setContent(`**${item.cur}**/${item.total}`)
+            )
+            .setThumbnailAccessory((t) => t.setURL(item.icon || icon[item.id]))
         );
       }
     }

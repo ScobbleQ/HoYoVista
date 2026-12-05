@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { createCache, getOrSet } from '../../class/cache.js';
-import { BBS_API, Games, PUBLIC_API } from '../utils/constants.js';
+import { BBS_API, Games, PUBLIC_ACT_API, PUBLIC_API } from '../utils/constants.js';
 import { generateDS } from '../utils/generateDS.js';
 import { getAppHeader, getWebHeader } from '../utils/header.js';
 
@@ -60,6 +60,8 @@ function getNotesUrl(uid, gameId, region) {
       return `${BBS_API}/game_record/honkai3rd/api/note?role_id=${uid}&server=${region}`;
     case Games.ZZZ:
       return `${PUBLIC_API}/event/game_record_zzz/api/zzz/note?server=${region}&role_id=${uid}`;
+    case Games.PETIT:
+      return `${PUBLIC_ACT_API}/event/game_record_hyg/api/hyg/index?uid=${uid}&region=${region}`;
     default:
       return '';
   }
