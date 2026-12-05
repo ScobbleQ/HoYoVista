@@ -161,20 +161,20 @@ export default {
 
     /** @type {Record<number, string>} */
     const heads = {
-      1010: "<:Yunguo:1578630535901749519>",
-      1009: "<:Isaki:1578630531912966314>",
-      11: "<:Manna:1578630533683093564>"
-    }
+      1010: '<:Yunguo:1578630535901749519>',
+      1009: '<:Isaki:1578630531912966314>',
+      11: '<:Manna:1578630533683093564>',
+    };
 
     /** @type {Record<number, string>} */
     const translations = {
-      1: "Creatures",
-      2: "Plants",
-      3: "Dishes",
-      4: "Furniture",
-      5: "Clothing",
-      6: "Miscellaneous",
-    }
+      1: 'Creatures',
+      2: 'Plants',
+      3: 'Dishes',
+      4: 'Furniture',
+      5: 'Clothing',
+      6: 'Miscellaneous',
+    };
 
     if (gameId === Games.GENSHIN) {
       notesContainer.addSectionComponents((section) =>
@@ -495,7 +495,12 @@ export default {
        */
 
       if (notes.npc_list && notes.npc_list.length > 0) {
-        const neighbors = notes.npc_list.map((/** @type {NPC} */ npc) => `${heads[npc.id]} ${npc.name_mi18n} | Favor ${npc.favor_level}`).join('\n');
+        const neighbors = notes.npc_list
+          .map(
+            (/** @type {NPC} */ npc) =>
+              `${heads[npc.id]} ${npc.name_mi18n} | Favor ${npc.favor_level}`
+          )
+          .join('\n');
         notesContainer.addTextDisplayComponents(
           (t) => t.setContent('### Resident Neighbors'),
           (t) => t.setContent(neighbors)
@@ -504,11 +509,14 @@ export default {
 
       notesContainer.addTextDisplayComponents(
         (t) => t.setContent('### Omnidex'),
-        (t) => t.setContent([
-          `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`, 
-          `Omnidex Score **${notes.codex.codex_score}**`,
-          "-# \*Keep exploring the Starsea to unlock more Omnidex entries!"
-        ].join('\n'))
+        (t) =>
+          t.setContent(
+            [
+              `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`,
+              `Omnidex Score **${notes.codex.codex_score}**`,
+              '-# \*Keep exploring the Starsea to unlock more Omnidex entries!',
+            ].join('\n')
+          )
       );
 
       for (const item of notes.codex.list) {
