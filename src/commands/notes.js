@@ -1,4 +1,10 @@
-import { ContainerBuilder, MessageFlags, SlashCommandBuilder, codeBlock } from 'discord.js';
+import {
+  AttachmentBuilder,
+  ContainerBuilder,
+  MessageFlags,
+  SlashCommandBuilder,
+  codeBlock,
+} from 'discord.js';
 import { addEvent, getCookies, getUserLinkedGames } from '../db/queries.js';
 import { getUser } from '../db/queries.js';
 import { fetchNotes } from '../hoyo/api/note.js';
@@ -148,6 +154,7 @@ export default {
     });
 
     const notesContainer = new ContainerBuilder();
+    const files = [];
 
     /** @type {Record<number, string>} */
     const icon = {
@@ -494,30 +501,45 @@ export default {
        * @property {number} favor_level
        */
 
+      notesContainer.setAccentColor(0xdac681);
+
       if (notes.npc_list && notes.npc_list.length > 0) {
+        const resBanner = new AttachmentBuilder('./src/assets/neighbors.png', {
+          name: 'neighbors.png',
+        });
+        files.push(resBanner);
+
         const neighbors = notes.npc_list
           .map(
             (/** @type {NPC} */ npc) =>
               `${heads[npc.id]} ${npc.name_mi18n} | Favor ${npc.favor_level}`
           )
           .join('\n');
-        notesContainer.addTextDisplayComponents(
-          (t) => t.setContent('### Resident Neighbors'),
-          (t) => t.setContent(neighbors)
+
+        notesContainer.addMediaGalleryComponents((m) =>
+          m.addItems((i) => i.setURL('attachment://neighbors.png'))
         );
+        notesContainer.addTextDisplayComponents((t) => t.setContent(neighbors));
       }
 
-      notesContainer.addTextDisplayComponents(
-        (t) => t.setContent('### Omnidex'),
-        (t) =>
-          t.setContent(
-            [
-              `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`,
-              `Omnidex Score **${notes.codex.codex_score}**`,
-              '-# \*Keep exploring the Starsea to unlock more Omnidex entries!',
-            ].join('\n')
-          )
+      const omnBanner = new AttachmentBuilder('./src/assets/omnidex.png', { name: 'omnidex.png' });
+      files.push(omnBanner);
+
+      notesContainer.addMediaGalleryComponents((m) =>
+        m.addItems((i) => i.setURL('attachment://omnidex.png'))
       );
+
+      notesContainer.addTextDisplayComponents((t) =>
+        t.setContent(
+          [
+            `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`,
+            `Omnidex Score **${notes.codex.codex_score}**`,
+            '-# \*Keep exploring the Starsea to unlock more Omnidex entries!',
+          ].join('\n')
+        )
+      );
+
+      notesContainer.addSeparatorComponents((s) => s);
 
       for (const item of notes.codex.list) {
         notesContainer.addSectionComponents((s) =>
@@ -534,6 +556,7 @@ export default {
     await interaction.editReply({
       components: [notesContainer],
       flags: [MessageFlags.IsComponentsV2],
+      files: files,
     });
   },
 };
