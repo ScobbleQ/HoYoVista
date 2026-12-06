@@ -1,17 +1,9 @@
-import {
-  ContainerBuilder,
-  MediaGalleryBuilder,
-  MessageFlags,
-  SectionBuilder,
-  SlashCommandBuilder,
-  TextDisplayBuilder,
-} from 'discord.js';
+import { ContainerBuilder, MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { addEvent, getCookies, getUser, getUserLinkedGames } from '../db/queries.js';
 import { fetchGameIndex } from '../hoyo/api/gameIndex.js';
 import { Games } from '../hoyo/utils/constants.js';
 import { fetchLinkedAccounts } from '../hoyo/utils/fetchLinkedAccounts.js';
 import { createTextContainer } from '../utils/containerBuilder.js';
-import { StygianDifficulty } from '../utils/emojis.js';
 
 /** @typedef {import("../utils/typedef.js").GameID} GameID */
 
@@ -176,8 +168,8 @@ export default {
       });
 
       enkaData = await res.json();
-      const { playerInfo } = enkaData;
-      const { role, stats } = gameIndex;
+      const playerInfo = enkaData.playerInfo;
+      const role = gameIndex.role;
 
       const namecardRes = await fetch(
         `https://raw.githubusercontent.com/EnkaNetwork/API-docs/refs/heads/master/store/gi/namecards.json`
@@ -185,39 +177,20 @@ export default {
       const namecards = await namecardRes.json();
       const namecardUrl = `https://enka.network/${namecards[playerInfo.nameCardId].Icon}`;
 
-      const banner = new MediaGalleryBuilder().addItems((mediaGalleryItem) =>
-        mediaGalleryItem.setURL(namecardUrl)
-      );
+      container.addMediaGalleryComponents((g) => g.addItems((m) => m.setURL(namecardUrl)));
 
-      container.addMediaGalleryComponents(banner);
-
-      const info = new SectionBuilder()
-        .addTextDisplayComponents((textDisplay) =>
-          textDisplay.setContent(
-            [
-              `# ${role.nickname}`,
-              `-# \`AR ${role.level} | ${gameKey.regionName} | ${gameKey.gameRoleId}\``,
-              `${playerInfo.signature}`,
-            ].join('\n')
+      container.addSectionComponents((s) =>
+        s
+          .addTextDisplayComponents(
+            (t) => t.setContent(`## ${role.nickname}`),
+            (t) =>
+              t.setContent(
+                `-# \`AR ${role.level}\` | \`${gameKey.regionName}\` | \`${gameKey.gameRoleId}\``
+              ),
+            (t) => t.setContent(`${playerInfo.signature}`)
           )
-        )
-        .setThumbnailAccessory((thumbnail) => thumbnail.setURL(role.game_head_icon));
-
-      container.addSectionComponents(info);
-
-      container.addSeparatorComponents((separator) => separator);
-
-      const statDisplay = new TextDisplayBuilder().setContent(
-        [
-          `Total Achievements: ${stats.achievement_number || '0'}`,
-          `Max Friendships: ${stats.full_fetter_avatar_num || '0'}`,
-          `Spiral Abyss: ${playerInfo.towerFloorIndex ? `${playerInfo.towerFloorIndex}-${playerInfo.towerLevelIndex}${playerInfo.towerStarIndex ? ` | ${playerInfo.towerStarIndex}` : ''}` : 'Not yet attempted'}`,
-          `Imaginarium Theater: ${playerInfo.theaterActIndex ? `Act ${playerInfo.theaterActIndex} | ${playerInfo.theaterStarIndex}` : 'Not yet attempted'}`,
-          `Stygian Onslaught: ${playerInfo.stygianIndex ? `${StygianDifficulty[/** @type {keyof typeof StygianDifficulty} */ (playerInfo.stygianIndex)]} ${playerInfo.stygianSeconds}s` : 'Not yet attempted'}`,
-        ].join('\n')
+          .setThumbnailAccessory((t) => t.setURL(role.game_head_icon))
       );
-
-      container.addTextDisplayComponents(statDisplay);
     } else if (gameId === Games.ZZZ) {
       const res = await fetch(`https://enka.network/api/zzz/uid/${gameKey.gameRoleId}`, {
         headers: {
@@ -226,41 +199,24 @@ export default {
       });
 
       enkaData = (await res.json()).PlayerInfo;
-      const { SocialDetail } = enkaData;
+      const SocialDetail = enkaData.SocialDetail;
 
-      const banner = new MediaGalleryBuilder().addItems((mediaGalleryItem) =>
-        mediaGalleryItem.setURL(gameIndex.game_data_show.card_url)
+      container.addMediaGalleryComponents((g) =>
+        g.addItems((m) => m.setURL(gameIndex.game_data_show.card_url))
       );
 
-      container.addMediaGalleryComponents(banner);
-
-      const info = new SectionBuilder()
-        .addTextDisplayComponents((textDisplay) =>
-          textDisplay.setContent(
-            [
-              `# ${SocialDetail.ProfileDetail.Nickname}`,
-              `-# \`Lv.${SocialDetail.ProfileDetail.Level} | ${gameKey.regionName} | ${gameKey.gameRoleId}\``,
-              `${SocialDetail.Desc || "There's nothing here at all..."}`,
-            ].join('\n')
+      container.addSectionComponents((s) =>
+        s
+          .addTextDisplayComponents(
+            (t) => t.setContent(`## ${SocialDetail.ProfileDetail.Nickname}`),
+            (t) =>
+              t.setContent(
+                `-# \`Lv.${SocialDetail.ProfileDetail.Level}\` | \`${gameKey.regionName}\` | \`${gameKey.gameRoleId}\``
+              ),
+            (t) => t.setContent(`${SocialDetail.Desc || "There's nothing here at all..."}`)
           )
-        )
-        .setThumbnailAccessory((thumbnail) => thumbnail.setURL(gameIndex.cur_head_icon_url));
-
-      container.addSectionComponents(info);
-
-      container.addSeparatorComponents((separator) => separator);
-
-      const statDisplay = new TextDisplayBuilder().setContent(
-        [
-          `${gameIndex.game_data_show.personal_title}`,
-          `Active Days: ${gameIndex.stats.active_days}`,
-          `Achievements: ${gameIndex.stats.achievement_count}`,
-          `Simulated Battle Trial: ${gameIndex.stats.climbing_tower_layer}`,
-          `Battle Trial: The Last Stand: ${gameIndex.stats.climbing_tower_s2.climbing_tower_layer}`,
-        ].join('\n')
+          .setThumbnailAccessory((t) => t.setURL(gameIndex.cur_head_icon_url))
       );
-
-      container.addTextDisplayComponents(statDisplay);
     }
 
     await interaction.editReply({
