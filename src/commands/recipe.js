@@ -13,6 +13,12 @@ const MATERIAL_EMOJIS = {
   Vegetable: '<:PP_Vegetable:1578973999176880260>',
   Crab: '<:PP_Crab:1578973988066037871>',
   Shellfish: '<:PP_Shellfish:1578973986123939951>',
+  Tomato: '<:PP_Tomato:1578974001001406596>',
+  'Freshwater Fish': '<:PP_FreshwaterFish:1578973995628498944>',
+  'Bamboo Shoot': '<:PP_BambooShoot:1578973997167542332>',
+  Flower: '<:PP_Flower:1578974005376061581>',
+  'Fruit / Flower': '<:PP_FruitFlower:1578973993610780833>',
+  Mushroom: '<:PP_Mushroom:1578974002528124938>'
 };
 
 export default {
