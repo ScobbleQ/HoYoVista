@@ -68,6 +68,7 @@ export default {
     container.addSectionComponents((s) =>
       s
         .addTextDisplayComponents(
+          (t) => t.setContent(`## ${recipe.name}`),
           (t) => t.setContent(formatIngredients(recipe).join('\n')),
           (t) =>
             t.setContent(
