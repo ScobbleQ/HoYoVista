@@ -18,7 +18,7 @@ const MATERIAL_EMOJIS = {
   'Bamboo Shoot': '<:PP_BambooShoot:1578973997167542332>',
   Flower: '<:PP_Flower:1578974005376061581>',
   'Fruit / Flower': '<:PP_FruitFlower:1578973993610780833>',
-  Mushroom: '<:PP_Mushroom:1578974002528124938>'
+  Mushroom: '<:PP_Mushroom:1578974002528124938>',
 };
 
 export default {
@@ -70,6 +70,7 @@ export default {
 
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return;
+    // console.dir(recipe, { depth: null, colors: true });
 
     container.addSectionComponents((s) =>
       s

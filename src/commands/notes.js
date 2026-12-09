@@ -111,6 +111,10 @@ export default {
     }
 
     const cookies = await getCookies(interaction.user.id);
+    if (!cookies) {
+      return;
+    }
+
     const userFetchTime = Date.now() - startUserFetchTime;
 
     // send querying message (successful account retrieval)

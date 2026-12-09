@@ -36,7 +36,6 @@ const RATE_LIMIT_MAX_ATTEMPTS = 5;
 const RATE_LIMIT_WINDOW_MS = 30 * 1000; // 30 seconds
 
 // Cache instances
-/** @type {import("../class/cache.js").Cache<User>} */
 const userCache = createCache(CACHE_DURATION);
 
 /** @type {import("../class/cache.js").Cache<Game[]>} */
@@ -538,7 +537,6 @@ export default {
 /**
  * Get a user from the cache, fetching from database if not cached
  * @param {string} discordId - The Discord ID of the user
- * @returns {Promise<User | null>}
  */
 async function getUserFromCache(discordId) {
   const userCacheKey = `user:${discordId}`;

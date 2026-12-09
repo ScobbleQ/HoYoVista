@@ -209,6 +209,9 @@ export default {
       });
 
       const cookies = await getCookies(interaction.user.id);
+      if (!cookies) {
+        return;
+      }
 
       const gameRecord = await fetchGameRecord({ cookies: cookies });
       if (gameRecord.retcode === -1) {

@@ -1,37 +1,35 @@
-import { relations } from 'drizzle-orm/relations';
-import { cookies, events, games, ledgers, users } from './schema.js';
+import { defineRelations } from 'drizzle-orm';
+import * as schema from './schema.js';
 
-export const cookiesRelations = relations(cookies, ({ one }) => ({
-  user: one(users, {
-    fields: [cookies.uid],
-    references: [users.uid],
-  }),
-}));
-
-export const usersRelations = relations(users, ({ many }) => ({
-  cookies: many(cookies),
-  events: many(events),
-  games: many(games),
-  ledgers: many(ledgers),
-}));
-
-export const eventsRelations = relations(events, ({ one }) => ({
-  user: one(users, {
-    fields: [events.uid],
-    references: [users.uid],
-  }),
-}));
-
-export const gamesRelations = relations(games, ({ one }) => ({
-  user: one(users, {
-    fields: [games.uid],
-    references: [users.uid],
-  }),
-}));
-
-export const ledgersRelations = relations(ledgers, ({ one }) => ({
-  user: one(users, {
-    fields: [ledgers.uid],
-    references: [users.uid],
-  }),
+export const relations = defineRelations(schema, (r) => ({
+  cookies: {
+    user: r.one.users({
+      from: r.cookies.uid,
+      to: r.users.uid,
+    }),
+  },
+  users: {
+    cookies: r.many.cookies(),
+    events: r.many.events(),
+    games: r.many.games(),
+    ledgers: r.many.ledgers(),
+  },
+  events: {
+    user: r.one.users({
+      from: r.events.uid,
+      to: r.users.uid,
+    }),
+  },
+  games: {
+    user: r.one.users({
+      from: r.games.uid,
+      to: r.users.uid,
+    }),
+  },
+  ledgers: {
+    user: r.one.users({
+      from: r.ledgers.uid,
+      to: r.users.uid,
+    }),
+  },
 }));

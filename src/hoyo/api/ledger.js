@@ -27,7 +27,7 @@ export async function fetchLedger(uid, month, { gameId, region, cookies }) {
 
   const cacheKey = `ledger:${gameId}:${uid}:${adjustedMonth}`;
   return getOrSet(cache, cacheKey, async () => {
-    const url = getLedgerUrl(uid, gameId, region, cookies.mi18Nlang ?? '', adjustedMonth);
+    const url = getLedgerUrl(uid, gameId, region, cookies.mi18nlang ?? '', adjustedMonth);
     const headers = getAppHeader({ hoyolabCookies: cookies });
 
     // Modify headers for specific games

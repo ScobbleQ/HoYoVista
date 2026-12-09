@@ -23,7 +23,7 @@ import { getWebHeader } from '../utils/header.js';
  * @returns {Promise<CheckinResponse>}
  */
 export async function fetchCheckin(gameId, { cookies }) {
-  const url = getCheckinUrl(gameId, cookies.mi18Nlang);
+  const url = getCheckinUrl(gameId, cookies.mi18nlang);
   const headers = getWebHeader({ hoyolabCookies: cookies });
 
   // Modify headers for specific games
@@ -68,7 +68,7 @@ export async function fetchCheckin(gameId, { cookies }) {
     }
 
     // Get checkin details
-    const details = await getCheckinDetails(gameId, cookies.mi18Nlang, cookies);
+    const details = await getCheckinDetails(gameId, cookies.mi18nlang, cookies);
     // Getting extra details failed BUT check-in was successful
     if (!details) return { status: 'SuccessNoDetails' };
 

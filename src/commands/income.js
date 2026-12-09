@@ -150,6 +150,10 @@ export default {
 
     // Parse cookies and game info, stop user timer
     const cookies = await getCookies(interaction.user.id);
+    if (!cookies) {
+      return;
+    }
+
     const userFetchTime = Date.now() - startUserFetchTime;
 
     // Send querying message (successful account retrieval)

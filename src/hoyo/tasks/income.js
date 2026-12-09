@@ -44,7 +44,7 @@ export async function saveMonthlyIncome() {
           if (game.gameId === Games.PETIT) continue;
 
           // Force English language for ledger
-          cookies.mi18Nlang = 'en-us';
+          cookies.mi18nlang = 'en-us';
 
           // Fetch ledger
           const ledger = await fetchLedger(game.gameRoleId, String(month), {

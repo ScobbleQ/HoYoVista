@@ -24,7 +24,7 @@ export const parseCookies = (data) => {
     ltmidV2: ltmid_v2,
     ltokenV2: ltoken_v2,
     ltuidV2: ltuid_v2,
-    mi18Nlang: mi18nLang,
+    mi18nlang: mi18nLang,
     accountIdV2: ltuid_v2,
     accountMidV2: ltmid_v2,
   };

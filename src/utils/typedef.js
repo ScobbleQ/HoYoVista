@@ -7,7 +7,7 @@
  */
 
 /**
- * @typedef {{ ltmid_v2: string, ltoken_v2: string, ltuid_v2: string, mi18nLang: string }} HoyolabCookies
+ * @typedef {{ ltmid_v2: string, ltoken_v2: string, ltuid_v2: string, mi18nlang: string }} HoyolabCookies
  */
 
 /**
@@ -29,7 +29,7 @@
  * @property {string | null} ltmidV2
  * @property {string} ltokenV2
  * @property {string} ltuidV2
- * @property {string} mi18Nlang
+ * @property {string} mi18nlang
  * @property {string} accountIdV2
  * @property {string | null} accountMidV2
  */

@@ -1,11 +1,7 @@
-import {
-  ContainerBuilder,
-  MessageFlags,
-  SlashCommandBuilder,
-  TextDisplayBuilder,
-  codeBlock,
-} from 'discord.js';
-import { addEvent, getCookies, getEvents, getUser, getUserLinkedGames } from '../db/queries.js';
+import { MessageFlags, SlashCommandBuilder } from 'discord.js';
+import { strToU8, zip } from 'fflate';
+import { db } from '../db/index.js';
+import { addEvent, getUser } from '../db/queries.js';
 import { createTextContainer } from '../utils/containerBuilder.js';
 
 export default {
@@ -44,53 +40,47 @@ export default {
       });
     }
 
-    const container = new ContainerBuilder();
+    /** @type {import("fflate").Zippable} */
+    const files = {
+      'user.json': strToU8(JSON.stringify(user, null, 2)),
+    };
 
-    const dataTextDisplay = new TextDisplayBuilder().setContent(
-      `### User Data\n${codeBlock('json', JSON.stringify(user, null, 2))}`
-    );
-    container.addTextDisplayComponents(dataTextDisplay);
-
-    const [cookiePromise, linkedGamesPromise] = await Promise.allSettled([
-      getCookies(interaction.user.id),
-      getUserLinkedGames(interaction.user.id),
+    const [cookies, events, games, ledgers] = await Promise.all([
+      db.query.cookies.findMany({ where: { uid: interaction.user.id } }),
+      db.query.events.findMany({ where: { uid: interaction.user.id } }),
+      db.query.games.findMany({ where: { uid: interaction.user.id } }),
+      db.query.ledgers.findMany({ where: { uid: interaction.user.id } }),
     ]);
 
-    if (cookiePromise.status === 'rejected' || linkedGamesPromise.status === 'rejected') {
-      // They havent linked their account yet, return base container
-      await interaction.editReply({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2,
-      });
-      return;
+    if (cookies.length > 0) {
+      files['cookies.json'] = strToU8(JSON.stringify(cookies, null, 2));
     }
 
-    // Hoyolab Cookies
-    const hoyoCookies = cookiePromise.value;
-    const cookiesTextDisplay = new TextDisplayBuilder().setContent(
-      `### Hoyolab Cookies\n${codeBlock('json', JSON.stringify(hoyoCookies, null, 2))}`
-    );
-    container.addTextDisplayComponents(cookiesTextDisplay);
-
-    // Linked Games
-    const linkedGames = linkedGamesPromise.value;
-    const linkedGamesTextDisplay = new TextDisplayBuilder().setContent(
-      `### Linked Games\n${codeBlock('json', JSON.stringify(linkedGames, null, 2))}`
-    );
-    container.addTextDisplayComponents(linkedGamesTextDisplay);
-
-    // Latest 5 events
-    const events = await getEvents(interaction.user.id, 2);
     if (events.length > 0) {
-      const eventsTextDisplay = new TextDisplayBuilder().setContent(
-        `### Recent Events (Latest 2)\n${codeBlock('json', JSON.stringify(events, null, 2))}`
-      );
-      container.addTextDisplayComponents(eventsTextDisplay);
+      files['events.json'] = strToU8(JSON.stringify(events, null, 2));
     }
+
+    if (games.length > 0) {
+      files['games.json'] = strToU8(JSON.stringify(games, null, 2));
+    }
+
+    if (ledgers.length > 0) {
+      files['ledgers.json'] = strToU8(JSON.stringify(ledgers, null, 2));
+    }
+
+    const { buffer, byteOffset, byteLength } = await new Promise((resolve, reject) => {
+      zip(files, { level: 6, consume: true }, (error, data) => {
+        if (error) reject(error);
+        else resolve(data);
+      });
+    });
+
+    const zipBuffer = Buffer.from(buffer, byteOffset, byteLength);
+    const fileName = `hoyovista-${interaction.user.id}.zip`;
 
     await interaction.editReply({
-      components: [container],
-      flags: MessageFlags.IsComponentsV2,
+      content: 'Download the zip file below to view your data',
+      files: [{ attachment: zipBuffer, name: fileName }],
     });
   },
 };

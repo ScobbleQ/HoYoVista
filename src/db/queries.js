@@ -1,5 +1,6 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { config } from '../../config.js';
+import { autoCheckin } from '../hoyo/tasks/checkin.js';
 import { db } from './index.js';
 import { cookies, events, games, ledgers, users } from './schema.js';
 
@@ -11,25 +12,11 @@ import { cookies, events, games, ledgers, users } from './schema.js';
 /**
  * Get a user from the database
  * @param {string} uid - The Discord ID
- * @returns {Promise<User>}
  */
 export async function getUser(uid) {
-  const user = await db
-    .select({
-      uid: users.uid,
-      createdAt: users.createdAt,
-      subscribed: users.subscribed,
-      private: users.private,
-      collectData: users.collectData,
-      notifyCheckin: users.notifyCheckin,
-      notifyRedeem: users.notifyRedeem,
-      updatedAt: users.updatedAt,
-    })
-    .from(users)
-    .where(eq(users.uid, uid))
-    .limit(1);
-
-  return user[0];
+  return await db.query.users.findFirst({
+    where: { uid },
+  });
 }
 
 /**
@@ -45,7 +32,6 @@ export async function addUser(uid) {
     collectData: true,
     notifyCheckin: true,
     notifyRedeem: true,
-    updatedAt: new Date().toISOString(),
   });
 }
 
@@ -116,26 +102,14 @@ export async function addEvent(uid, { game, type, metadata = {} }) {
  * Get events for a user
  * @param {string} uid - The Discord UID
  * @param {number} limit - The number of events to return
- * @returns {Promise<{ game: string, type: string, timestamp: string, metadata: unknown }[]>}
+
  */
 export async function getEvents(uid, limit = 0) {
-  const baseQuery = db
-    .select({
-      game: events.game,
-      type: events.type,
-      timestamp: events.timestamp,
-      metadata: events.metadata,
-    })
-    .from(events)
-    .where(eq(events.uid, uid))
-    .orderBy(desc(events.timestamp));
-
-  const eventData = limit > 0 ? await baseQuery.limit(limit) : await baseQuery;
-  if (eventData.length === 0) {
-    return [];
-  }
-
-  return eventData;
+  return await db.query.events.findMany({
+    where: { uid },
+    limit: limit > 0 ? limit : undefined,
+    orderBy: { timestamp: 'desc' },
+  });
 }
 
 /**
@@ -149,7 +123,7 @@ export async function setCookies(uid, { hoyolabCookies }) {
     ltmidV2: hoyolabCookies.ltmidV2,
     ltokenV2: hoyolabCookies.ltokenV2,
     ltuidV2: hoyolabCookies.ltuidV2,
-    mi18Nlang: hoyolabCookies.mi18Nlang || 'en-us',
+    mi18nlang: hoyolabCookies.mi18nlang || 'en-us',
     accountIdV2: hoyolabCookies.accountIdV2,
     accountMidV2: hoyolabCookies.accountMidV2,
   });
@@ -160,44 +134,38 @@ export async function setCookies(uid, { hoyolabCookies }) {
  * @param {string} uid - The Discord UID
  */
 export async function getCookies(uid) {
-  const hoyoCookies = await db
-    .select({
-      ltmidV2: cookies.ltmidV2,
-      ltokenV2: cookies.ltokenV2,
-      ltuidV2: cookies.ltuidV2,
-      mi18Nlang: cookies.mi18Nlang,
-      accountIdV2: cookies.accountIdV2,
-      accountMidV2: cookies.accountMidV2,
-    })
-    .from(cookies)
-    .where(eq(cookies.uid, uid))
-    .limit(1);
-
-  return hoyoCookies[0];
+  return await db.query.cookies.findFirst({
+    columns: {
+      ltmidV2: true,
+      ltokenV2: true,
+      ltuidV2: true,
+      mi18nlang: true,
+      accountIdV2: true,
+      accountMidV2: true,
+    },
+    where: { uid },
+  });
 }
 
 /**
  * Get linked games for a user
  * @param {string} uid - The Discord UID
- * @returns {Promise<{ uid: string, gameId: string, gameRoleId: string, region: string, regionName: string, autoCheckin: boolean, autoRedeem: boolean, attemptedCodes: string[], game: string }[]>}
  */
 export async function getUserLinkedGames(uid) {
-  const linkedGames = await db
-    .select({
-      uid: games.uid,
-      gameId: games.gameId,
-      gameRoleId: games.gameRoleId,
-      region: games.region,
-      regionName: games.regionName,
-      autoCheckin: games.autoCheckin,
-      autoRedeem: games.autoRedeem,
-      attemptedCodes: games.attemptedCodes,
-      game: games.game,
-    })
-    .from(games)
-    .where(eq(games.uid, uid));
-
-  return linkedGames;
+  return await db.query.games.findMany({
+    columns: {
+      uid: true,
+      gameId: true,
+      gameRoleId: true,
+      region: true,
+      regionName: true,
+      autoCheckin: true,
+      autoRedeem: true,
+      attemptedCodes: true,
+      game: true,
+    },
+    where: { uid },
+  });
 }
 
 /**
@@ -207,15 +175,14 @@ export async function getUserLinkedGames(uid) {
  * @param {string} code - The code to add
  */
 export async function addAttemptedCode(uid, gameId, code) {
-  const userGame = await db
-    .select({ attemptedCodes: games.attemptedCodes })
-    .from(games)
-    .where(and(eq(games.uid, uid), eq(games.gameId, gameId)))
-    .limit(1);
+  const userGame = await db.query.games.findFirst({
+    columns: { attemptedCodes: true },
+    where: { uid, gameId },
+  });
 
-  if (userGame.length === 0) return;
+  if (!userGame) return;
 
-  const updatedCodes = userGame[0].attemptedCodes || [];
+  const updatedCodes = userGame.attemptedCodes || [];
   if (!updatedCodes.includes(code)) {
     updatedCodes.push(code);
   }
@@ -232,34 +199,18 @@ export async function addAttemptedCode(uid, gameId, code) {
  */
 export async function getUsersWithAutoCheckin() {
   const SUPPORTED_GAMES = ['genshin', 'honkai3rd', 'hkrpg', 'zzz'];
-  const usersData = await db
-    .select({
-      uid: users.uid,
-      private: users.private,
-      collectData: users.collectData,
-      notifyCheckin: users.notifyCheckin,
-    })
-    .from(users)
-    .innerJoin(games, eq(users.uid, games.uid))
-    .where(and(eq(games.autoCheckin, true), inArray(games.game, SUPPORTED_GAMES)))
-    .groupBy(users.uid);
-  return usersData;
+  return await db.query.users.findMany({
+    columns: { uid: true, private: true, collectData: true, notifyCheckin: true },
+    where: { games: { autoCheckin: true, game: { in: SUPPORTED_GAMES } } },
+  });
 }
 
 export async function getUsersWithAutoRedeem() {
   const SUPPORTED_GAMES = ['genshin', 'hkrpg', 'zzz'];
-  const usersData = await db
-    .select({
-      uid: users.uid,
-      private: users.private,
-      collectData: users.collectData,
-      notifyRedeem: users.notifyRedeem,
-    })
-    .from(users)
-    .innerJoin(games, eq(users.uid, games.uid))
-    .where(and(eq(games.autoRedeem, true), inArray(games.game, SUPPORTED_GAMES)))
-    .groupBy(users.uid);
-  return usersData;
+  return await db.query.users.findMany({
+    columns: { uid: true, private: true, collectData: true, notifyRedeem: true },
+    where: { games: { autoRedeem: true, game: { in: SUPPORTED_GAMES } } },
+  });
 }
 
 /**

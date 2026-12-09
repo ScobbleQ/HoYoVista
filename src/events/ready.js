@@ -13,9 +13,9 @@ export default {
     const cron = new Cron();
 
     cron.addJob('0 */30 * * * *', setPresence, client); // Every 30 minutes
-    // cron.addJob('0 */2 * * *', autoRedeem, client); // Every 2 hours
-    // cron.addJob('5 12 * * *', autoCheckin, client); // Daily at 12:05
-    // cron.addJob('0 0 7 * *', saveMonthlyIncome); // Monthly on the 7th
+    cron.addJob('0 */2 * * *', autoRedeem, client); // Every 2 hours
+    cron.addJob('5 12 * * *', autoCheckin, client); // Daily at 12:05
+    cron.addJob('0 0 7 * *', saveMonthlyIncome); // Monthly on the 7th
 
     cron.startJobs();
   },
