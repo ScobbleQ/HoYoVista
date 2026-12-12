@@ -583,7 +583,6 @@ export default {
           [
             `Collected **${notes.codex.total_progress.cur}**/${notes.codex.total_progress.total} (${notes.codex.total_progress.percent}%)`,
             `Omnidex Score **${notes.codex.codex_score}**`,
-            '-# \*Keep exploring the Starsea to unlock more Omnidex entries!',
           ].join('\n')
         )
       );

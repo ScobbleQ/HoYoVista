@@ -185,7 +185,7 @@ export default {
             (t) => t.setContent(`## ${role.nickname}`),
             (t) =>
               t.setContent(
-                `-# \`AR ${role.level}\` | \`${gameKey.regionName}\` | \`${gameKey.gameRoleId}\``
+                `-# ${gameKey.regionName} | UID: \`${gameKey.gameRoleId}\` | AR ${role.level}`
               ),
             (t) => t.setContent(`${playerInfo.signature}`)
           )
@@ -211,7 +211,7 @@ export default {
             (t) => t.setContent(`## ${SocialDetail.ProfileDetail.Nickname}`),
             (t) =>
               t.setContent(
-                `-# \`Lv.${SocialDetail.ProfileDetail.Level}\` | \`${gameKey.regionName}\` | \`${gameKey.gameRoleId}\``
+                `-# ${gameKey.regionName} | UID: \`${gameKey.gameRoleId}\` | Lv.${SocialDetail.ProfileDetail.Level}`
               ),
             (t) => t.setContent(`${SocialDetail.Desc || "There's nothing here at all..."}`)
           )
