@@ -192,6 +192,46 @@ export default {
       6: 'Miscellaneous',
     };
 
+    /** @type {Record<number, Record<number, string>>} */
+    const bigicons = {
+      1: {
+        0: '<:Creatures0:1581177361326538792>',
+        1: '<:Creatures1:1581177362719187035>',
+        2: '<:Creatures2:1581177364161888306>',
+        3: '<:Creatures3:1581177366007251005>',
+      },
+      2: {
+        0: '<:Plants0:1581177920423198830>',
+        1: '<:Plants1:1581177921698005022>',
+        2: '<:Plants2:1581177923216474173>',
+        3: '<:Plants3:1581177924537557022>',
+      },
+      3: {
+        0: '<:Dishes0:1581178474935361619>',
+        1: '<:Dishes1:1581178476948619345>',
+        2: '<:Dishes2:1581178478353719418>',
+        3: '<:Dishes3:1581178480022790204>',
+      },
+      4: {
+        0: '<:Furniture0:1581179520550051952>',
+        1: '<:Furniture1:1581179522546532512>',
+        2: '<:Furniture2:1581179524501217421>',
+        3: '<:Furniture3:1581179526795370537>',
+      },
+      5: {
+        0: '<:Clothing0:1581179876726018099>',
+        1: '<:Clothing1:1581179878588555264>',
+        2: '<:Clothing2:1581179880094048448>',
+        3: '<:Clothing3:1581179881805447279>',
+      },
+      6: {
+        0: '<:Miscellaneous0:1581180188518121473>',
+        1: '<:Miscellaneous1:1581180190229528707>',
+        2: '<:Miscellaneous2:1581180191642886304>',
+        3: '<:Miscellaneous3:1581180193425334272>',
+      },
+    };
+
     if (gameId === Games.GENSHIN) {
       notesContainer.addSectionComponents((section) =>
         section
@@ -551,13 +591,18 @@ export default {
       notesContainer.addSeparatorComponents((s) => s);
 
       for (const item of notes.codex.list) {
-        notesContainer.addSectionComponents((s) =>
-          s
-            .addTextDisplayComponents(
-              (t) => t.setContent(`### ${translations[item.id] || item.name}`),
-              (t) => t.setContent(`**${item.cur}**/${item.total}`)
-            )
-            .setThumbnailAccessory((t) => t.setURL(item.icon || icon[item.id]))
+        // notesContainer.addSectionComponents((s) =>
+        //   s
+        //     .addTextDisplayComponents(
+        //       (t) => t.setContent(`### ${translations[item.id] || item.name}`),
+        //       (t) => t.setContent(`**${item.cur}**/${item.total}`)
+        //     )
+        //     .setThumbnailAccessory((t) => t.setURL(item.icon || icon[item.id]))
+        // );
+        notesContainer.addTextDisplayComponents((t) =>
+          t.setContent(
+            `${bigicons[item.id][0]}${bigicons[item.id][1]} ${translations[item.id] || item.name}\n${bigicons[item.id][2]}${bigicons[item.id][3]} **${item.cur}**/${item.total} (${Math.floor((item.cur / item.total) * 100)}%)`
+          )
         );
       }
     }
