@@ -178,6 +178,7 @@ export default {
       1018: '<:Tika:1580800434056986744>',
       11: '<:Manna:1578630533683093564>',
       1013: '<:Msafiri:1578995155481133106>',
+      1011: '<:Dorjelang:1581173213256491151>',
       1008: '<:Rebella:1580800856935243846>',
     };
 
@@ -520,7 +521,7 @@ export default {
         const neighbors = notes.npc_list
           .map(
             (/** @type {NPC} */ npc) =>
-              `${heads[npc.id]} ${npc.name_mi18n} | Favor ${npc.favor_level}`
+              `${heads[npc.id]} ${npc.name_mi18n} - Bond Lv${npc.favor_level}`
           )
           .join('\n');
 
